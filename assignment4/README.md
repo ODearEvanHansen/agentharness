@@ -84,7 +84,7 @@ python assignment4/check.py
 2. 在 DSH 的 `llm-pi-ai` 里加一个 `openai-completions` 类型的 provider，地址 `http://agentharness-ollama:11434/v1`，用完整 profile 让 agent 写一个脚本并运行它。provider 配置的模板是 [`templates/l1-ollama.patch.yml`](templates/l1-ollama.patch.yml)，复制到 `assignment4/submission/<昵称>/` 再改。用课程运行器跑一道小题即可（在运行器容器里执行，容器命令同作业 2 的"在容器里跑小题"，另加 `-e NO_PROXY=agentharness-ollama -e OLLAMA_KEY=x`）：
    ```bash
    python assignment2/run.py --agent dsh --suite mini --only t01_sum_range --profile sdk \
-     --provider ollama --model qwen3-coder:30b --patch /work/assignment4/submission/<昵称>/l1-ollama.patch.yml --tag l1
+     --provider ollama --model qwen3-coder:30b --patch /work/assignment4/submission/<昵称>/l1-ollama.patch.yml --tag l1   # 16GB 路线改 qwen3:8b
    ```
    跑完用 `python tools/usage_cost.py assignment2/results/dsh-home-mini/t01_sum_range` 看 `by_model`，确认请求确实发给了本地模型。
 3. **你会发现 agent 回了一句和任务无关的话（例如 "Hello! How can I assist you today?"），没有调用任何工具、没有生成文件**。用第 24 讲介绍的排查方法找出原因并修好。报告里要回答：是什么机制导致的？为什么它"静默"发生、没有任何报错？（修好之后，Ollama 的线程数和上下文设置见[本地模型与进阶工具](https://odearevanhansen.github.io/agentharness/setup-local/#2-路线-aollama-容器作业-4-l1)。限核容器里一定要设 `num_thread`，否则 8B 请求可能约 5 分钟就超时。）

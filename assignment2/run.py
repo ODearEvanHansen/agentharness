@@ -151,6 +151,7 @@ class TaskTimeout(BaseException):
 
 
 _TLS = threading.local()   # 当前工作线程对应题目的取消信号（threading.Event）
+_ACTIVE_DSH = {}           # 题目 id -> 正在运行的本地 DeepSeekHarness（mini 题集），超时时用来关闭
 
 
 def _with_cancel(ev, fn, *args):
@@ -188,8 +189,12 @@ def run_dsh_local(env, prompt, model):
     home.mkdir(parents=True, exist_ok=True)
     with DeepSeekHarness(provider=PROVIDER, model=model, cwd=env.workdir, dsh_home=str(home),
                          profile=PROFILE, patches=all_patches(), initialize_timeout_seconds=180) as h:
-        s = h.start_session()
-        res = s.run(prompt)
+        _ACTIVE_DSH[Path(env.workdir).name] = h   # 超时时由主线程关闭，停止后台 DSH 进程
+        try:
+            s = h.start_session()
+            res = s.run(prompt)
+        finally:
+            _ACTIVE_DSH.pop(Path(env.workdir).name, None)
     u = usage_cost.summarize(home, model, "peak")
     return u, u["requests"], sum(1 for e in res.events if e.get("type") == "tool/call")
 
@@ -388,11 +393,17 @@ def main():
             err = f"{type(e).__name__}: {str(e)[:300]}"
             usage = {"requests": 0, "input_miss": 0, "cache_read": 0, "output": 0}
             if isinstance(e, cf.TimeoutError):
-                # 超时：miniLoop 在下一次请求模型前停下（见 _patch_chat）；DSH 随任务容器删除而退出
+                # 超时：miniLoop 在下一次请求模型前停下（见 _patch_chat）；DSH：mini 题集关闭 SDK 结束后台进程，SWE 随任务容器删除而退出
                 ev.set()
                 home = None
                 if a.agent == "dsh" and a.suite == "mini":
                     home = OUTDIR / "dsh-home-mini" / t["id"]
+                    h = _ACTIVE_DSH.pop(t["id"], None)
+                    if h is not None:
+                        try:
+                            h.close()   # 关闭 SDK 客户端并结束后台 DSH 进程，避免超时后继续请求模型
+                        except Exception as ce:
+                            err += f"（关闭后台 DSH 失败：{type(ce).__name__}，建议中断整条命令后重跑）"
                 elif a.agent == "dsh" and t["id"] in CONTAINERS:
                     # 删容器前先把会话日志拷出来，超时这段时间花的钱才算得出来
                     home = OUTDIR / "dsh-homes" / CONTAINERS[t["id"]]
@@ -402,7 +413,7 @@ def main():
                 if t["id"] in CONTAINERS:
                     subprocess.run(["docker", "rm", "-f", CONTAINERS[t["id"]]], capture_output=True)
                 if home is not None:
-                    time.sleep(2)   # 让 DSH 把最后一行会话日志写完
+                    # mini：close() 已在有限时间内落盘会话日志；SWE：日志已在删容器前拷出
                     try:
                         usage = usage_cost.summarize(home, a.model, "peak")
                         err += f"（超时前已花费 {usage['cny']:.4f} 元，按会话日志统计）"
