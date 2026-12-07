@@ -294,11 +294,15 @@ FILE_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9_]*)\.(md|py|jsonl|json|yaml|toml|sh
 
 
 def spoken(text_):
-    """只改送给 TTS 的文本，字幕/画面不变：AGENTS.md → agents dot M D，避免逐字母拼读。"""
+    """只改送给 TTS 的文本，字幕/画面不变：AGENTS.md → agents dot M D，避免逐字母拼读。
+
+    macOS 单独处理：原样送 TTS 会读成 M-A-C-O-S（五个字母），"Mac OS" 会读成"卖 QoS"，
+    只有 "MacOS" 会被当成一个词（2026-12 用 Whisper medium 转写实测，见 README）。
+    """
     def sub(m):
         stem = m.group(1).replace("_", " ")
         return f" {stem.lower() if stem.isupper() else stem} dot {EXT_SPOKEN[m.group(2)]} "
-    return FILE_RE.sub(sub, text_)
+    return FILE_RE.sub(sub, text_).replace("macOS", "MacOS")
 
 
 def tts(text_, f):
@@ -385,7 +389,7 @@ def main():
         intro = (I, iwav, idur)
         t0 = idur
     for i, S in enumerate(scenes):
-        wav = build / f"n{i}_{hashlib.sha1(S['narration'].encode()).hexdigest()[:10]}.wav"   # 按口播文本缓存，改稿后自动重新合成
+        wav = build / f"n{i}_{hashlib.sha1(spoken(S['narration']).encode()).hexdigest()[:10]}.wav"   # 按送给 TTS 的文本缓存（含 spoken() 规整），改稿或改读音规则后自动重新合成
         da = tts(S["narration"], wav)
         dur = LEAD + da + TAIL
         plan.append((S, dur, wav))

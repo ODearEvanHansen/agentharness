@@ -21,3 +21,4 @@
 - 口播里不提"合成/AI 配音"：AIGC 标识由画面角标、片头小字、mp4 元数据和 B 站声明承担。
 - 太短的独立句（如"不需要 GPU。"）容易读含糊，并到上下文里或补几个字。
 - `llama dot cpp`、`杠 n p`、`K V cache`、`GGUF`、`GPTQ`、`AWQ`、`heredoc`、`PagedAttention` 实测可接受。
+- `macOS` 写在讲稿里照常，但 `engine.py` 的 `spoken()` 会把它换成 `MacOS` 再送 TTS：原样送会逐字母读成 M-A-C-O-S，"Mac OS" 会读成"卖 QoS"，只有 `MacOS` 读成一个词（2026-12 实测，Whisper medium 转写分别是 `M.A.Q.O.S` / `卖 QoS` / `MacOS`）。同类"全大写缩写 + 小写字母"的品牌名按这个办法先测再定。
