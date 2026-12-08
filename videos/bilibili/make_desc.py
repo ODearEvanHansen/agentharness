@@ -38,7 +38,11 @@ def build(spec, chapters_path=None):
         lines += [f"· {p}" for p in pts]
         lines.append("")
     lines += ["关于课程：", INTRO, "",
-              "讲稿、课程网站、代码仓库与讨论区的地址见置顶评论。",
+              "链接：",
+              f"· 本讲讲稿与练习：{SITE}/lectures/{lid}/",
+              f"· 课程网站（大纲、作业、环境搭建指南）：{SITE}/",
+              f"· 代码与作业仓库：{REPO}",
+              f"· 提问与讨论：{REPO}/discussions",
               "", NOTES]
     return "\n".join(lines)
 
