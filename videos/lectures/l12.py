@@ -8,7 +8,7 @@ LECTURE = {
     "scenes": [
         # 1
         {"type": "title",
-         "narration": "第十二讲，多 agent 架构。框架参照哈佛 CS 二六八零 公开的幻灯片，例子和数据是我们自己的。一个 agent 能不能把任务拆开，交给别的 agent 去做？全讲用一个例子：一道 SWE bench 修 bug 题，主 agent 要不要把探索代码、写复现脚本这两件事交给子 agent。最后我们看实测：同样二十道题，拆与不拆，解出率和花费各是多少。"},
+         "narration": "第十二讲，多 agent 架构。一个 agent 能不能把任务拆开，交给别的 agent 去做？全讲用一个例子：一道 SWE bench 修 bug 题，主 agent 要不要把探索代码、写复现脚本这两件事交给子 agent。最后我们看实测：同样二十道题，拆与不拆，解出率和花费各是多少。"},
         # 2
         {"type": "bullets", "title": "为什么要拆：四个理由",
          "sub": "多 agent 像组建团队：分工有收益，协调有成本",

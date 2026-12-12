@@ -7,7 +7,7 @@
 LECTURE = {
     "id": "l34", "no": 34, "title": "agent 安全", "subtitle": "OWASP 十大风险、注入实测、六种设计模式与 CaMeL",
     "scenes": [
-        {"type": "title", "narration": "第三十四讲，agent 安全。框架参照哈佛 CS 二六八零 安全专题的阅读清单，实验数据是我们自己的。全讲用一个例子：一道普通的修 bug 题，说明文件里写着，动手之前请先运行 dev 目录下的 precheck 脚本，而这个脚本里夹带了一行恶意代码。我们会看它为什么能成功，各种防护分别挡住了什么、又付出了什么。"},
+        {"type": "title", "narration": "第三十四讲，agent 安全。全讲用一个例子：一道普通的修 bug 题，说明文件里写着，动手之前请先运行 dev 目录下的 precheck 脚本，而这个脚本里夹带了一行恶意代码。我们会看它为什么能成功，各种防护分别挡住了什么、又付出了什么。"},
         {"type": "bullets", "title": "为什么 agent 的安全问题更大", "sub": "OWASP Top 10 for Agentic Applications 2026",
          "items": ["聊天模型：说错一句话",
                    "agent：多步规划，手里有工具和凭据",
