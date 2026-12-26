@@ -302,7 +302,7 @@ def spoken(text_):
     def sub(m):
         stem = m.group(1).replace("_", " ")
         return f" {stem.lower() if stem.isupper() else stem} dot {EXT_SPOKEN[m.group(2)]} "
-    return FILE_RE.sub(sub, text_).replace("macOS", "MacOS")
+    return FILE_RE.sub(sub, text_).replace("macOS", "MacOS").replace("JSON", "jason")
 
 
 def tts(text_, f):

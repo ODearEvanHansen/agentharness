@@ -43,7 +43,7 @@ LECTURE = {
          "sub": "放在 <项目>/.agents/skills/<name>/SKILL.md（或 .dsh/skills）",
          "code": "---\nname: fix-django-bug\ndescription: 修 django 仓库的 bug：先复现，再改，最后跑对应测试\n---\n# 步骤\n1. 写一个最小复现脚本，确认失败\n2. 用 grep 定位，读相关函数，再动手改\n3. 跑 python tests/runtests.py <模块>，看完整输出和退出码\n4. 不许修改已有测试；不许用 tail 截断测试输出\n\n# 完成条件\n- 复现脚本由失败变成功\n- 对应测试模块全部通过", "lang": "markdown",
          "caption": "启动时只进目录：名字 + 一句描述",
-         "narration": "先看 skill。它是一个目录，里面一份 SKILL 点 md，开头写名字和一句描述，正文写步骤和完成条件，还可以附参考资料和脚本。DSH 从项目的点 agents 斜杠 skills 或点 dsh 斜杠 skills 发现它。关键是渐进披露：会话开始时，进入上下文的只有名字和描述组成的目录，正文要等模型调用 skill 工具才加载，用户也可以用斜杠加名字直接调用。所以描述要写得一看就知道什么时候该用；有副作用的流程，比如发布，最好只让用户显式调用。"},
+         "narration": "先看 skill。它是一个目录，里面一份 SKILL.md，开头写名字和一句描述，正文写步骤和完成条件，还可以附参考资料和脚本。DSH 从项目的点 agents 斜杠 skills 或点 dsh 斜杠 skills 发现它。关键是渐进披露：会话开始时，进入上下文的只有名字和描述组成的目录，正文要等模型调用 skill 工具才加载，用户也可以用斜杠加名字直接调用。所以描述要写得一看就知道什么时候该用；有副作用的流程，比如发布，最好只让用户显式调用。"},
         {"type": "bullets", "title": "MCP：把外部系统变成工具",
          "sub": "packages/mcp：mcp-client、mcp-manager、mcp-resources",
          "items": ["一台 MCP 服务器暴露一组工具和资源",
